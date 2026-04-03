@@ -1,0 +1,47 @@
+{
+  "AmazonEC2": {
+    "t3.micro": 0.0104,
+    "t3.small": 0.0208,
+    "t3.medium": 0.0416,
+    "t3.large": 0.0832,
+    "m5.large": 0.096,
+    "m5.xlarge": 0.192,
+    "default": 0.05
+  },
+  "EBS_gp3": {
+    "storage": 0.08,
+    "iops": 0.005,
+    "throughput": 0.04,
+    "default": 0.08
+  },
+  "AmazonS3": {
+    "STANDARD": 0.023,
+    "STANDARD_IA": 0.0125,
+    "GLACIER": 0.004,
+    "INTELLIGENT_TIERING": 0.023,
+    "default": 0.023
+  },
+  "AWSLambda": {
+    "request": 0.0000002,
+    "duration": 0.0000166667,
+    "default": 0.0000002
+  },
+  "AmazonRDS": {
+    "db.t3.micro": 0.017,
+    "db.t3.small": 0.034,
+    "db.t3.medium": 0.068,
+    "db.m5.large": 0.171,
+    "default": 0.068
+  },
+  "AWSELBv2": {
+    "ALB": 0.008,
+    "NLB": 0.008,
+    "CLB": 0.025,
+    "default": 0.008
+  },
+  "AmazonCloudFront": {
+    "transfer": 0.0085,
+    "https_requests": 0.01,
+    "default": 0.0085
+  }
+}

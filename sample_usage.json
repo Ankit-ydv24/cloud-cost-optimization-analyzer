@@ -1,0 +1,48 @@
+{
+  "EC2": {
+    "instance_type": "t3.medium",
+    "region": "us-east-1",
+    "hours_per_month": 720,
+    "os": "Linux",
+    "pricing_model": "ON_DEMAND"
+  },
+  "EBS": {
+    "volume_type": "gp3",
+    "size_gb": 100,
+    "iops": 3000,
+    "throughput_mbps": 125,
+    "region": "us-east-1"
+  },
+  "S3": {
+    "storage_gb": 500,
+    "put_requests": 100000,
+    "get_requests": 500000,
+    "data_transfer_gb": 50,
+    "storage_class": "STANDARD",
+    "region": "us-east-1"
+  },
+  "LAMBDA": {
+    "requests_per_month": 5000000,
+    "avg_duration_ms": 200,
+    "memory_mb": 512,
+    "region": "us-east-1"
+  },
+  "RDS": {
+    "instance_type": "db.t3.medium",
+    "engine": "MySQL",
+    "storage_gb": 100,
+    "multi_az": false,
+    "region": "us-east-1"
+  },
+  "ELB": {
+    "lb_type": "ALB",
+    "hours_per_month": 720,
+    "lcu_per_hour": 2.5,
+    "region": "us-east-1"
+  },
+  "CLOUDFRONT": {
+    "data_transfer_gb": 200,
+    "requests": 10000000,
+    "region": "us-east-1"
+  }
+}
