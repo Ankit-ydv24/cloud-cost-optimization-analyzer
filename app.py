@@ -705,3 +705,91 @@ if "report_dict" in st.session_state:
         </div></div>""",
             unsafe_allow_html=True,
         )
+
+    # ADD NEW SECTIONS BELOW THIS LINE
+
+    # ── FORECAST SECTION ──
+    st.markdown('---')
+    st.subheader('📈 Cost Forecast')
+    from forecasting.forecast_engine import forecast_costs
+    f_col1, f_col2 = st.columns([1, 1])
+    with f_col1:
+        growth = st.slider('Monthly growth rate (%)', 0.0, 20.0, 5.0, 0.5)
+    with f_col2:
+        periods = st.radio('Forecast period', [6, 12], horizontal=True)
+    result = forecast_costs(
+        monthly_cost=rd['total_monthly_cost'],
+        monthly_savings=total_savings,
+        growth_rate_pct=growth,
+        periods=periods
+    )
+    import plotly.graph_objects as go
+    fig_fc = go.Figure()
+    fig_fc.add_trace(go.Scatter(x=result.months, y=result.baseline_costs,
+        name='Baseline (no changes)', line=dict(color='#f43f5e', width=2, dash='dot')))
+    fig_fc.add_trace(go.Scatter(x=result.months, y=result.optimized_costs,
+        name='Optimized (all recs applied)', line=dict(color='#34d399', width=2),
+        fill='tonexty', fillcolor='rgba(52,211,153,0.08)'))
+    fig_fc.update_layout(
+        paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+        xaxis=dict(title='Month', gridcolor='#1e2a45', tickfont=dict(color='#4a5a7a')),
+        yaxis=dict(title='Cost ($)', gridcolor='#1e2a45', tickprefix='$', tickfont=dict(color='#4a5a7a')),
+        legend=dict(font=dict(color='#94a3b8'), bgcolor='rgba(0,0,0,0)'),
+        height=300, margin=dict(t=20,b=20,l=20,r=20)
+    )
+    st.plotly_chart(fig_fc, use_container_width=True)
+    fc1, fc2, fc3 = st.columns(3)
+    fc1.markdown(f'<div class="metric-card blue"><div class="metric-label">Baseline Annual</div><div class="metric-value">${result.baseline_annual:,.2f}</div></div>', unsafe_allow_html=True)
+    fc2.markdown(f'<div class="metric-card green"><div class="metric-label">Optimized Annual</div><div class="metric-value">${result.optimized_annual:,.2f}</div></div>', unsafe_allow_html=True)
+    fc3.markdown(f'<div class="metric-card amber"><div class="metric-label">Annual Savings</div><div class="metric-value">${result.total_annual_savings:,.2f}</div></div>', unsafe_allow_html=True)
+
+    # ── BUDGET SIMULATOR SECTION ──
+    st.markdown('---')
+    st.subheader('💰 Budget Alert Simulator')
+    from budgets.budget_analyzer import analyze_budget
+    budget_input = st.number_input(
+        'Set your monthly budget ($)', min_value=10.0, max_value=10000.0,
+        value=float(round(rd['total_monthly_cost'] * 0.80, 0)), step=10.0
+    )
+    ba = analyze_budget(rd, budget_input)
+    bar_color = '#34d399' if ba.utilization_pct <= 80 else '#f59e0b' if ba.utilization_pct <= 100 else '#f43f5e'
+    fill_pct = min(100, ba.utilization_pct)
+    st.markdown(f'''
+<div style="background:#0f1422;border:1px solid #1e2a45;border-radius:12px;padding:18px 20px;margin-bottom:14px">
+  <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+    <span style="font-size:13px;color:#94a3b8">Monthly Spend vs Budget</span>
+    <span style="font-size:13px;font-weight:600;color:{bar_color}">${ba.total_actual:,.2f} / ${ba.total_budget:,.2f}</span>
+  </div>
+  <div style="height:10px;background:#1e2a45;border-radius:5px;overflow:hidden">
+    <div style="width:{fill_pct}%;height:10px;background:{bar_color};border-radius:5px;transition:width .4s"></div>
+  </div>
+  <div style="font-size:12px;color:#4a5a7a;margin-top:8px">{ba.utilization_pct:.1f}% of budget used
+  {"--- OVER BUDGET by $" + str(ba.overage) if ba.is_over_budget else "--- Headroom: $" + str(ba.headroom)}
+  </div>
+</div>
+''', unsafe_allow_html=True)
+    if ba.is_over_budget and ba.cuts_needed:
+        st.markdown('<div style="color:#f87171;font-size:13px;font-weight:600;margin-bottom:8px">To get under budget, reduce these services:</div>', unsafe_allow_html=True)
+        for svc, amt in ba.cuts_needed:
+            st.markdown(f'<div style="font-size:13px;color:#94a3b8;padding:4px 0">→ {svc}: reduce by <span style="color:#f87171;font-weight:600">${amt:.2f}/mo</span></div>', unsafe_allow_html=True)
+
+    # ── AI ADVISOR SECTION ──
+    st.markdown('---')
+    ai_col1, ai_col2, ai_col3 = st.columns([1, 2, 1])
+    with ai_col2:
+        run_ai = st.button('🤖 Get AI Analysis', use_container_width=True)
+    if run_ai:
+        from ai.ai_advisor import get_ai_analysis
+        with st.spinner('Analyzing your costs with Claude AI...'):
+            analysis = get_ai_analysis(rd, recs)
+        st.session_state['ai_analysis'] = analysis
+    if 'ai_analysis' in st.session_state:
+        st.markdown(f'''
+<div style="background:#0d1f35;border:1px solid #1d4ed8;border-radius:12px;padding:20px 24px;margin-top:12px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <div style="background:linear-gradient(135deg,#2563eb,#6366f1);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;color:#fff">AI ANALYSIS</div>
+    <span style="font-size:12px;color:#4a5a7a">Powered by Claude claude-sonnet-4-6</span>
+  </div>
+  <div style="font-size:14px;color:#cbd5e1;line-height:1.8;white-space:pre-wrap">{st.session_state['ai_analysis']}</div>
+</div>
+''', unsafe_allow_html=True)
