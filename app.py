@@ -455,6 +455,17 @@ if calculate:
             elb_usage,
             cloudfront_usage,
         ]
+
+        st.session_state["base_usages"] = {
+            "EC2": ec2_usage,
+            "EBS": ebs_usage,
+            "S3": s3_usage,
+            "LAMBDA": lambda_usage,
+            "RDS": rds_usage,
+            "ELB": elb_usage,
+            "CLOUDFRONT": cloudfront_usage,
+        }
+
         for usage in usage_objects:
             usage.validate()
     except ValueError as e:
@@ -793,3 +804,206 @@ if "report_dict" in st.session_state:
   <div style="font-size:14px;color:#cbd5e1;line-height:1.8;white-space:pre-wrap">{st.session_state['ai_analysis']}</div>
 </div>
 ''', unsafe_allow_html=True)
+
+# ── SCENARIO COMPARATOR SECTION ──
+st.markdown('---')
+st.subheader('⚖️  What-If Scenario Comparator')
+
+from scenarios.scenario_manager import run_scenario
+
+st.markdown(
+    '<p style="color:#64748b;font-size:13px">'
+    'Override settings below and compare against your current baseline.'
+    '</p>',
+    unsafe_allow_html=True
+)
+
+sc1, sc2 = st.columns(2)
+
+with sc1:
+    st.markdown(
+        '<div style="font-size:12px;color:#60a5fa;font-weight:600;margin-bottom:8px">'
+        'Scenario B Overrides</div>',
+        unsafe_allow_html=True
+    )
+
+    sc_ec2_model = st.selectbox(
+        'EC2 Pricing Model',
+        ['ON_DEMAND', 'RESERVED_1YR', 'SPOT'],
+        key='sc_ec2'
+    )
+
+    sc_s3_class = st.selectbox(
+        'S3 Storage Class',
+        ['STANDARD', 'STANDARD_IA', 'GLACIER', 'INTELLIGENT_TIERING'],
+        key='sc_s3'
+    )
+
+    sc_rds_az = st.toggle(
+        'RDS Multi-AZ',
+        value=False,
+        key='sc_rds'
+    )
+
+    sc_name = st.text_input(
+        'Scenario Name',
+        value='Optimized Setup',
+        key='sc_name'
+    )
+
+
+if 'base_usages' in st.session_state:
+
+    overrides = {
+        'EC2': {'pricing_model': sc_ec2_model},
+        'S3': {'storage_class': sc_s3_class},
+        'RDS': {'multi_az': sc_rds_az}
+    }
+
+    scenario_b = run_scenario(
+        base_usages=st.session_state['base_usages'],
+        overrides=overrides,
+        scenario_name=sc_name,
+        baseline_cost=rd['total_monthly_cost']
+    )
+
+    # Comparison table
+    import pandas as pd
+
+    services = list(rd['services'].keys())
+
+    comp_data = {
+        'Service': services,
+        'Baseline ($)': [rd['services'][s]['monthly_cost'] for s in services],
+        f'{sc_name} ($)': [scenario_b.cost_by_service.get(s, 0) for s in services],
+        'Difference ($)': [
+            round(
+                rd['services'][s]['monthly_cost'] -
+                scenario_b.cost_by_service.get(s, 0),
+                2
+            )
+            for s in services
+        ]
+    }
+
+    st.dataframe(
+        pd.DataFrame(comp_data),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    sc_m1, sc_m2 = st.columns(2)
+
+    sc_m1.markdown(
+        f'<div class="metric-card blue">'
+        f'<div class="metric-label">Baseline Total</div>'
+        f'<div class="metric-value">${rd["total_monthly_cost"]:,.2f}/mo</div>'
+        f'</div>',
+        unsafe_allow_html=True
+    )
+
+    sc_m2.markdown(
+        f'<div class="metric-card green">'
+        f'<div class="metric-label">{sc_name} Total</div>'
+        f'<div class="metric-value">${scenario_b.total_monthly_cost:,.2f}/mo</div>'
+        f'<div class="metric-sub green">'
+        f'Save ${scenario_b.savings_vs_baseline:,.2f} '
+        f'({scenario_b.savings_pct}%)'
+        f'</div></div>',
+        unsafe_allow_html=True
+    )
+
+
+# ── IDLE RESOURCE DETECTOR SECTION ──
+st.markdown('---')
+st.subheader('🔍  Idle Resource Detector')
+
+from optimizer.idle_detector import detect_idle_resources
+
+if 'base_usages' in st.session_state:
+
+    idle_warnings = detect_idle_resources(
+        st.session_state['base_usages'],
+        rd['services']
+    )
+
+    if not idle_warnings:
+        st.markdown(
+            '<div style="color:#34d399;font-size:13px">'
+            'No idle or over-provisioned resources detected.'
+            '</div>',
+            unsafe_allow_html=True
+        )
+
+    else:
+        severity_colors = {
+            'High': '#f43f5e',
+            'Medium': '#f59e0b',
+            'Low': '#60a5fa'
+        }
+
+        for w in idle_warnings:
+            col = severity_colors.get(w.severity, '#94a3b8')
+
+            waste_str = (
+                f'~${w.estimated_waste:.2f}/mo wasted'
+                if w.estimated_waste > 0
+                else 'No direct waste'
+            )
+
+            st.markdown(
+                f'<div style="background:#0f1422;border-left:3px solid {col};'
+                f'border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:8px">'
+                f'<div style="display:flex;justify-content:space-between;margin-bottom:6px">'
+                f'<span style="font-size:13px;font-weight:600;color:{col}">{w.service} - {w.resource_detail}</span>'
+                f'<span style="font-size:11px;background:{col}22;color:{col};padding:2px 8px;border-radius:20px">{w.severity}</span>'
+                f'</div>'
+                f'<div style="font-size:13px;color:#94a3b8;margin-bottom:4px">{w.reason}</div>'
+                f'<div style="font-size:12px;color:#64748b">-&gt; {w.action} &middot; '
+                f'<span style="color:{col}">{waste_str}</span></div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+# ── REGION COMPARATOR SECTION ── 
+st.markdown('---') 
+st.subheader('🌍  Multi-Region Cost Comparator') 
+ 
+from regions.region_comparator import compare_regions 
+from config import AWS_REGION 
+ 
+region_data = compare_regions(rd['total_monthly_cost'], AWS_REGION) 
+ 
+import plotly.graph_objects as go 
+labels = [r.region_label for r in region_data] 
+values = [r.monthly_cost for r in region_data] 
+colors = ['#1d4ed8' if r.region_code == AWS_REGION else '#1e3a5f' for r in 
+region_data] 
+ 
+fig_reg = go.Figure(go.Bar( 
+    x=values, y=labels, orientation='h', 
+    marker=dict(color=colors, cornerradius=4), 
+    text=[f'${v:,.2f}' for v in values], 
+    textposition='outside', textfont=dict(color='#94a3b8', size=11) 
+)) 
+fig_reg.update_layout( 
+    paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', 
+    height=240, margin=dict(t=10, b=10, l=10, r=80), 
+    xaxis=dict(title='Monthly Cost ($)', gridcolor='#1e2a45', tickprefix='$', 
+               tickfont=dict(color='#4a5a7a')), 
+    yaxis=dict(showgrid=False, tickfont=dict(color='#64748b', size=12)) 
+) 
+st.plotly_chart(fig_reg, use_container_width=True) 
+ 
+# Show cheapest region callout 
+cheapest = region_data[0] 
+if cheapest.region_code != AWS_REGION and cheapest.savings_vs_current > 0: 
+    st.markdown(f'''<div style="background:#052e16;border:1px solid #166534;border-
+radius:8px; 
+        padding:10px 14px;font-size:13px;color:#34d399"> 
+        💡 Cheapest region: <strong>{cheapest.region_label}</strong> at 
+        <strong>${cheapest.monthly_cost:,.2f}/mo</strong> — save 
+        <strong>${cheapest.savings_vs_current:,.2f}/mo</strong> vs your current 
+region. 
+    </div>''', unsafe_allow_html=True)
+    
