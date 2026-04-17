@@ -790,16 +790,19 @@ if "report_dict" in st.session_state:
     with ai_col2:
         run_ai = st.button('🤖 Get AI Analysis', use_container_width=True)
     if run_ai:
-        from ai.ai_advisor import get_ai_analysis
-        with st.spinner('Analyzing your costs with Claude AI...'):
+        from ai.ai_advisor import get_ai_analysis, get_ai_provider_label
+        provider_label = get_ai_provider_label()
+        with st.spinner(f'Analyzing your costs with {provider_label}...'):
             analysis = get_ai_analysis(rd, recs)
         st.session_state['ai_analysis'] = analysis
+        st.session_state['ai_provider_label'] = provider_label
     if 'ai_analysis' in st.session_state:
+        provider_label = st.session_state.get('ai_provider_label', 'Configured AI Provider')
         st.markdown(f'''
 <div style="background:#0d1f35;border:1px solid #1d4ed8;border-radius:12px;padding:20px 24px;margin-top:12px">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
     <div style="background:linear-gradient(135deg,#2563eb,#6366f1);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;color:#fff">AI ANALYSIS</div>
-    <span style="font-size:12px;color:#4a5a7a">Powered by Claude claude-sonnet-4-6</span>
+    <span style="font-size:12px;color:#4a5a7a">Powered by {provider_label}</span>
   </div>
   <div style="font-size:14px;color:#cbd5e1;line-height:1.8;white-space:pre-wrap">{st.session_state['ai_analysis']}</div>
 </div>
@@ -918,7 +921,7 @@ if 'base_usages' in st.session_state:
 st.markdown('---')
 st.subheader('🔍  Idle Resource Detector')
 
-from optimizer.idle_detector import detect_idle_resources
+from cloud_cost_analyzer.optimizer.idle_detector import detect_idle_resources
 
 if 'base_usages' in st.session_state:
 
@@ -972,38 +975,38 @@ st.subheader('🌍  Multi-Region Cost Comparator')
 from regions.region_comparator import compare_regions 
 from config import AWS_REGION 
  
-region_data = compare_regions(rd['total_monthly_cost'], AWS_REGION) 
- 
-import plotly.graph_objects as go 
-labels = [r.region_label for r in region_data] 
-values = [r.monthly_cost for r in region_data] 
-colors = ['#1d4ed8' if r.region_code == AWS_REGION else '#1e3a5f' for r in 
-region_data] 
- 
-fig_reg = go.Figure(go.Bar( 
-    x=values, y=labels, orientation='h', 
-    marker=dict(color=colors, cornerradius=4), 
-    text=[f'${v:,.2f}' for v in values], 
-    textposition='outside', textfont=dict(color='#94a3b8', size=11) 
-)) 
-fig_reg.update_layout( 
-    paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', 
-    height=240, margin=dict(t=10, b=10, l=10, r=80), 
-    xaxis=dict(title='Monthly Cost ($)', gridcolor='#1e2a45', tickprefix='$', 
-               tickfont=dict(color='#4a5a7a')), 
-    yaxis=dict(showgrid=False, tickfont=dict(color='#64748b', size=12)) 
-) 
-st.plotly_chart(fig_reg, use_container_width=True) 
- 
-# Show cheapest region callout 
-cheapest = region_data[0] 
-if cheapest.region_code != AWS_REGION and cheapest.savings_vs_current > 0: 
-    st.markdown(f'''<div style="background:#052e16;border:1px solid #166534;border-
-radius:8px; 
-        padding:10px 14px;font-size:13px;color:#34d399"> 
-        💡 Cheapest region: <strong>{cheapest.region_label}</strong> at 
-        <strong>${cheapest.monthly_cost:,.2f}/mo</strong> — save 
-        <strong>${cheapest.savings_vs_current:,.2f}/mo</strong> vs your current 
-region. 
-    </div>''', unsafe_allow_html=True)
+if 'report_dict' in st.session_state:
+    rd = st.session_state['report_dict']
+    region_data = compare_regions(rd['total_monthly_cost'], AWS_REGION)
+
+    labels = [r.region_label for r in region_data]
+    values = [r.monthly_cost for r in region_data]
+    colors = ['#1d4ed8' if r.region_code == AWS_REGION else '#1e3a5f' for r in region_data]
+
+    fig_reg = go.Figure(go.Bar(
+        x=values, y=labels, orientation='h',
+        marker=dict(color=colors, cornerradius=4),
+        text=[f'${v:,.2f}' for v in values],
+        textposition='outside', textfont=dict(color='#94a3b8', size=11)
+    ))
+    fig_reg.update_layout(
+        paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+        height=240, margin=dict(t=10, b=10, l=10, r=80),
+        xaxis=dict(title='Monthly Cost ($)', gridcolor='#1e2a45', tickprefix='$',
+                   tickfont=dict(color='#4a5a7a')),
+        yaxis=dict(showgrid=False, tickfont=dict(color='#64748b', size=12))
+    )
+    st.plotly_chart(fig_reg, use_container_width=True)
+
+    # Show cheapest region callout
+    cheapest = region_data[0]
+    if cheapest.region_code != AWS_REGION and cheapest.savings_vs_current > 0:
+        st.markdown(f'''<div style="background:#052e16;border:1px solid #166534;border-radius:8px;
+            padding:10px 14px;font-size:13px;color:#34d399">
+            💡 Cheapest region: <strong>{cheapest.region_label}</strong> at
+            <strong>${cheapest.monthly_cost:,.2f}/mo</strong> - save
+            <strong>${cheapest.savings_vs_current:,.2f}/mo</strong> vs your current region.
+        </div>''', unsafe_allow_html=True)
+else:
+    st.caption('Run "Calculate Costs" to compare estimated costs across regions.')
     
