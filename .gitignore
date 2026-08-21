@@ -1,6 +1,15 @@
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.cache/
 price_cache.json
 .streamlit/secrets.toml
 .env
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+dist/
+build/
+*.egg-info/

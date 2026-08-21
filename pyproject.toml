@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloud-cost-analyzer"
+version = "2.0.0"
+description = "AWS cost analysis and optimization with an evidence-backed recommendation engine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+keywords = ["aws", "finops", "cost-optimization", "cloud", "streamlit"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Systems Administration",
+]
+
+dependencies = [
+    "streamlit>=1.49",
+    "plotly>=5.20",
+    "pandas>=2.0",
+    "reportlab>=4.0",
+]
+
+[project.optional-dependencies]
+# Live AWS Price List API lookups (CCA_LIVE_PRICING=true).
+aws = ["boto3>=1.26"]
+# LLM-backed report generation. Without these the built-in analyst is used.
+gemini = ["google-generativeai>=0.8"]
+anthropic = ["anthropic>=0.40"]
+ai = ["google-generativeai>=0.8", "anthropic>=0.40"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.4", "playwright>=1.40"]
+all = [
+    "boto3>=1.26",
+    "google-generativeai>=0.8",
+    "anthropic>=0.40",
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+cloud-cost-analyzer = "cloud_cost_analyzer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cloud_cost_analyzer*"]
+
+[tool.setuptools.package-data]
+cloud_cost_analyzer = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning:streamlit.*",
+    "ignore::UserWarning:streamlit.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM"]
+ignore = [
+    "E501",    # line length is handled by the formatter
+    "B008",    # dataclass field(default_factory=...) trips this
+    "SIM108",  # ternaries are not always clearer
+    "SIM117",  # nested `with` reads better than a long combined line for UI cards
+    "C408",    # dict(a=1, b=2) is more readable than a literal for wide config blocks
+    "B905",    # zip() strict= is handled case by case, not blanket-enforced
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+"cloud_cost_analyzer/ui/*" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cloud_cost_analyzer"]
+
+[tool.coverage.run]
+source = ["cloud_cost_analyzer"]
+omit = ["*/ui/views/*", "*/__main__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

@@ -1,9 +1,13 @@
-boto3>=1.26
-botocore>=1.29
-streamlit>=1.30
-plotly>=5.18
-reportlab>=4.0
+# Core runtime
+streamlit>=1.49
+plotly>=5.20
 pandas>=2.0
-numpy<2
-anthropic>=0.25
+reportlab>=4.0
+
+# Optional: live AWS Price List API lookups (CCA_LIVE_PRICING=true)
+boto3>=1.26
+
+# Optional: LLM-backed report generation. Without a key the built-in
+# deterministic analyst is used instead, so neither is required to run.
 google-generativeai>=0.8
+anthropic>=0.40
