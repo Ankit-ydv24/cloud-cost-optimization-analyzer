@@ -1,48 +1,84 @@
 {
-  "EC2": {
-    "instance_type": "t3.medium",
-    "region": "us-east-1",
-    "hours_per_month": 720,
-    "os": "Linux",
-    "pricing_model": "ON_DEMAND"
-  },
-  "EBS": {
-    "volume_type": "gp3",
-    "size_gb": 100,
-    "iops": 3000,
-    "throughput_mbps": 125,
-    "region": "us-east-1"
-  },
-  "S3": {
-    "storage_gb": 500,
-    "put_requests": 100000,
-    "get_requests": 500000,
-    "data_transfer_gb": 50,
-    "storage_class": "STANDARD",
-    "region": "us-east-1"
-  },
-  "LAMBDA": {
-    "requests_per_month": 5000000,
-    "avg_duration_ms": 200,
-    "memory_mb": 512,
-    "region": "us-east-1"
-  },
-  "RDS": {
-    "instance_type": "db.t3.medium",
-    "engine": "MySQL",
-    "storage_gb": 100,
-    "multi_az": false,
-    "region": "us-east-1"
-  },
-  "ELB": {
-    "lb_type": "ALB",
-    "hours_per_month": 720,
-    "lcu_per_hour": 2.5,
-    "region": "us-east-1"
-  },
-  "CLOUDFRONT": {
-    "data_transfer_gb": 200,
-    "requests": 10000000,
-    "region": "us-east-1"
+  "name": "Example: growth-stage SaaS",
+  "region": "us-east-1",
+  "services": {
+    "EC2": {
+      "instance_type": "m5.xlarge",
+      "region": "us-east-1",
+      "hours_per_month": 730,
+      "instance_count": 6,
+      "os": "Linux",
+      "pricing_model": "ON_DEMAND",
+      "cpu_utilization_pct": 38,
+      "memory_utilization_pct": 52,
+      "environment": "production"
+    },
+    "EBS": {
+      "volume_type": "gp2",
+      "size_gb": 500,
+      "region": "us-east-1",
+      "iops": 1500,
+      "throughput_mbps": 125,
+      "volume_count": 6,
+      "used_gb": 260,
+      "attached": true,
+      "snapshot_gb": 2400
+    },
+    "S3": {
+      "storage_gb": 12000,
+      "region": "us-east-1",
+      "put_requests": 2500000,
+      "get_requests": 18000000,
+      "data_transfer_gb": 2500,
+      "storage_class": "STANDARD",
+      "object_count": 14000000,
+      "cold_data_pct": 55,
+      "versioning_enabled": true,
+      "incomplete_multipart_gb": 40
+    },
+    "LAMBDA": {
+      "requests_per_month": 90000000,
+      "avg_duration_ms": 240,
+      "memory_mb": 1024,
+      "region": "us-east-1",
+      "architecture": "x86_64",
+      "peak_memory_used_mb": 310,
+      "provisioned_concurrency": 20,
+      "provisioned_hours": 730
+    },
+    "RDS": {
+      "instance_type": "db.m5.xlarge",
+      "engine": "PostgreSQL",
+      "storage_gb": 900,
+      "region": "us-east-1",
+      "multi_az": true,
+      "hours_per_month": 730,
+      "storage_type": "gp2",
+      "provisioned_iops": 0,
+      "backup_retention_days": 30,
+      "cpu_utilization_pct": 33,
+      "connection_utilization_pct": 40.0,
+      "pricing_model": "ON_DEMAND",
+      "environment": "production"
+    },
+    "ELB": {
+      "lb_type": "ALB",
+      "hours_per_month": 730,
+      "region": "us-east-1",
+      "lcu_per_hour": 14.0,
+      "lb_count": 4,
+      "processed_gb": 0.0,
+      "target_count": 12
+    },
+    "CLOUDFRONT": {
+      "data_transfer_gb": 22000,
+      "requests": 320000000,
+      "region": "us-east-1",
+      "price_class": "PriceClass_All",
+      "cache_hit_ratio_pct": 74,
+      "https_pct": 100.0,
+      "invalidation_paths": 0,
+      "compression_enabled": true
+    }
   }
 }
