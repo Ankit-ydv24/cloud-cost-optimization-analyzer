@@ -1,3 +1,3 @@
-"""Top-level package for cloud_cost_analyzer."""
+"""CloudLens - AWS cost analysis and optimization."""
 
-from __future__ import annotations
+__version__ = "2.0.0"

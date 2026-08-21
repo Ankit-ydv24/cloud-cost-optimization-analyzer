@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "schema_version": "2.0",
+    "currency": "USD",
+    "base_region": "us-east-1",
+    "hours_per_month": 730,
+    "source": "AWS public pricing pages (on-demand list prices, us-east-1)",
+    "captured": "2026-02",
+    "disclaimer": "List prices, for estimation only. Enterprise agreements, EDP discounts, private pricing and account-level free-tier state are not reflected. Enable live mode to query the AWS Price List API."
+  },
+
+  "regions": {
+    "us-east-1":      {"label": "US East (N. Virginia)",    "compute": 1.00, "storage": 1.00, "transfer": 1.00, "carbon_intensity": 0.38},
+    "us-east-2":      {"label": "US East (Ohio)",           "compute": 1.00, "storage": 1.00, "transfer": 1.00, "carbon_intensity": 0.44},
+    "us-west-1":      {"label": "US West (N. California)",  "compute": 1.18, "storage": 1.10, "transfer": 1.00, "carbon_intensity": 0.21},
+    "us-west-2":      {"label": "US West (Oregon)",         "compute": 1.00, "storage": 1.00, "transfer": 1.00, "carbon_intensity": 0.12},
+    "ca-central-1":   {"label": "Canada (Central)",         "compute": 1.10, "storage": 1.09, "transfer": 1.00, "carbon_intensity": 0.13},
+    "eu-west-1":      {"label": "EU (Ireland)",             "compute": 1.09, "storage": 1.00, "transfer": 1.00, "carbon_intensity": 0.32},
+    "eu-west-2":      {"label": "EU (London)",              "compute": 1.14, "storage": 1.05, "transfer": 1.00, "carbon_intensity": 0.23},
+    "eu-central-1":   {"label": "EU (Frankfurt)",           "compute": 1.16, "storage": 1.09, "transfer": 1.00, "carbon_intensity": 0.34},
+    "eu-north-1":     {"label": "EU (Stockholm)",           "compute": 1.02, "storage": 1.00, "transfer": 1.00, "carbon_intensity": 0.01},
+    "ap-south-1":     {"label": "Asia Pacific (Mumbai)",    "compute": 1.06, "storage": 1.00, "transfer": 1.21, "carbon_intensity": 0.71},
+    "ap-southeast-1": {"label": "Asia Pacific (Singapore)", "compute": 1.19, "storage": 1.09, "transfer": 1.33, "carbon_intensity": 0.41},
+    "ap-southeast-2": {"label": "Asia Pacific (Sydney)",    "compute": 1.21, "storage": 1.09, "transfer": 1.33, "carbon_intensity": 0.79},
+    "ap-northeast-1": {"label": "Asia Pacific (Tokyo)",     "compute": 1.24, "storage": 1.09, "transfer": 1.33, "carbon_intensity": 0.51},
+    "sa-east-1":      {"label": "South America (Sao Paulo)","compute": 1.55, "storage": 1.52, "transfer": 1.67, "carbon_intensity": 0.09}
+  },
+
+  "ec2": {
+    "windows_license_per_vcpu_hour": 0.046,
+    "term_discounts": {
+      "ON_DEMAND":                {"label": "On-Demand",                 "multiplier": 1.00, "commitment_years": 0, "flexibility": "none"},
+      "SAVINGS_PLAN_1YR":         {"label": "Compute Savings Plan 1yr",  "multiplier": 0.72, "commitment_years": 1, "flexibility": "high"},
+      "RESERVED_1YR_NO_UPFRONT":  {"label": "Reserved 1yr (no upfront)", "multiplier": 0.72, "commitment_years": 1, "flexibility": "low"},
+      "RESERVED_1YR_ALL_UPFRONT": {"label": "Reserved 1yr (all upfront)","multiplier": 0.63, "commitment_years": 1, "flexibility": "low"},
+      "SAVINGS_PLAN_3YR":         {"label": "Compute Savings Plan 3yr",  "multiplier": 0.54, "commitment_years": 3, "flexibility": "high"},
+      "RESERVED_3YR_ALL_UPFRONT": {"label": "Reserved 3yr (all upfront)","multiplier": 0.44, "commitment_years": 3, "flexibility": "low"},
+      "SPOT":                     {"label": "Spot",                      "multiplier": 0.30, "commitment_years": 0, "flexibility": "interruptible"}
+    },
+    "instances": {
+      "t3.nano":     {"hourly": 0.0052, "vcpu": 2,  "memory_gib": 0.5, "family": "t3",   "arch": "x86_64", "generation": 3, "burstable": true},
+      "t3.micro":    {"hourly": 0.0104, "vcpu": 2,  "memory_gib": 1,   "family": "t3",   "arch": "x86_64", "generation": 3, "burstable": true},
+      "t3.small":    {"hourly": 0.0208, "vcpu": 2,  "memory_gib": 2,   "family": "t3",   "arch": "x86_64", "generation": 3, "burstable": true},
+      "t3.medium":   {"hourly": 0.0416, "vcpu": 2,  "memory_gib": 4,   "family": "t3",   "arch": "x86_64", "generation": 3, "burstable": true},
+      "t3.large":    {"hourly": 0.0832, "vcpu": 2,  "memory_gib": 8,   "family": "t3",   "arch": "x86_64", "generation": 3, "burstable": true},
+      "t3.xlarge":   {"hourly": 0.1664, "vcpu": 4,  "memory_gib": 16,  "family": "t3",   "arch": "x86_64", "generation": 3, "burstable": true},
+      "t3.2xlarge":  {"hourly": 0.3328, "vcpu": 8,  "memory_gib": 32,  "family": "t3",   "arch": "x86_64", "generation": 3, "burstable": true},
+      "t4g.micro":   {"hourly": 0.0084, "vcpu": 2,  "memory_gib": 1,   "family": "t4g",  "arch": "arm64",  "generation": 4, "burstable": true},
+      "t4g.small":   {"hourly": 0.0168, "vcpu": 2,  "memory_gib": 2,   "family": "t4g",  "arch": "arm64",  "generation": 4, "burstable": true},
+      "t4g.medium":  {"hourly": 0.0336, "vcpu": 2,  "memory_gib": 4,   "family": "t4g",  "arch": "arm64",  "generation": 4, "burstable": true},
+      "t4g.large":   {"hourly": 0.0672, "vcpu": 2,  "memory_gib": 8,   "family": "t4g",  "arch": "arm64",  "generation": 4, "burstable": true},
+      "t4g.xlarge":  {"hourly": 0.1344, "vcpu": 4,  "memory_gib": 16,  "family": "t4g",  "arch": "arm64",  "generation": 4, "burstable": true},
+      "m5.large":    {"hourly": 0.0960, "vcpu": 2,  "memory_gib": 8,   "family": "m5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "m5.xlarge":   {"hourly": 0.1920, "vcpu": 4,  "memory_gib": 16,  "family": "m5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "m5.2xlarge":  {"hourly": 0.3840, "vcpu": 8,  "memory_gib": 32,  "family": "m5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "m5.4xlarge":  {"hourly": 0.7680, "vcpu": 16, "memory_gib": 64,  "family": "m5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "m6i.large":   {"hourly": 0.0960, "vcpu": 2,  "memory_gib": 8,   "family": "m6i",  "arch": "x86_64", "generation": 6, "burstable": false},
+      "m6i.xlarge":  {"hourly": 0.1920, "vcpu": 4,  "memory_gib": 16,  "family": "m6i",  "arch": "x86_64", "generation": 6, "burstable": false},
+      "m6i.2xlarge": {"hourly": 0.3840, "vcpu": 8,  "memory_gib": 32,  "family": "m6i",  "arch": "x86_64", "generation": 6, "burstable": false},
+      "m6g.large":   {"hourly": 0.0770, "vcpu": 2,  "memory_gib": 8,   "family": "m6g",  "arch": "arm64",  "generation": 6, "burstable": false},
+      "m6g.xlarge":  {"hourly": 0.1540, "vcpu": 4,  "memory_gib": 16,  "family": "m6g",  "arch": "arm64",  "generation": 6, "burstable": false},
+      "m6g.2xlarge": {"hourly": 0.3080, "vcpu": 8,  "memory_gib": 32,  "family": "m6g",  "arch": "arm64",  "generation": 6, "burstable": false},
+      "m7g.large":   {"hourly": 0.0816, "vcpu": 2,  "memory_gib": 8,   "family": "m7g",  "arch": "arm64",  "generation": 7, "burstable": false},
+      "m7g.xlarge":  {"hourly": 0.1632, "vcpu": 4,  "memory_gib": 16,  "family": "m7g",  "arch": "arm64",  "generation": 7, "burstable": false},
+      "c5.large":    {"hourly": 0.0850, "vcpu": 2,  "memory_gib": 4,   "family": "c5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "c5.xlarge":   {"hourly": 0.1700, "vcpu": 4,  "memory_gib": 8,   "family": "c5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "c5.2xlarge":  {"hourly": 0.3400, "vcpu": 8,  "memory_gib": 16,  "family": "c5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "c6g.large":   {"hourly": 0.0680, "vcpu": 2,  "memory_gib": 4,   "family": "c6g",  "arch": "arm64",  "generation": 6, "burstable": false},
+      "c6g.xlarge":  {"hourly": 0.1360, "vcpu": 4,  "memory_gib": 8,   "family": "c6g",  "arch": "arm64",  "generation": 6, "burstable": false},
+      "c7g.large":   {"hourly": 0.0723, "vcpu": 2,  "memory_gib": 4,   "family": "c7g",  "arch": "arm64",  "generation": 7, "burstable": false},
+      "r5.large":    {"hourly": 0.1260, "vcpu": 2,  "memory_gib": 16,  "family": "r5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "r5.xlarge":   {"hourly": 0.2520, "vcpu": 4,  "memory_gib": 32,  "family": "r5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "r5.2xlarge":  {"hourly": 0.5040, "vcpu": 8,  "memory_gib": 64,  "family": "r5",   "arch": "x86_64", "generation": 5, "burstable": false},
+      "r6g.large":   {"hourly": 0.1008, "vcpu": 2,  "memory_gib": 16,  "family": "r6g",  "arch": "arm64",  "generation": 6, "burstable": false},
+      "r6g.xlarge":  {"hourly": 0.2016, "vcpu": 4,  "memory_gib": 32,  "family": "r6g",  "arch": "arm64",  "generation": 6, "burstable": false},
+      "g4dn.xlarge": {"hourly": 0.5260, "vcpu": 4,  "memory_gib": 16,  "family": "g4dn", "arch": "x86_64", "generation": 4, "burstable": false}
+    },
+    "graviton_equivalents": {
+      "t3.micro": "t4g.micro", "t3.small": "t4g.small", "t3.medium": "t4g.medium",
+      "t3.large": "t4g.large", "t3.xlarge": "t4g.xlarge",
+      "m5.large": "m6g.large", "m5.xlarge": "m6g.xlarge", "m5.2xlarge": "m6g.2xlarge",
+      "m6i.large": "m6g.large", "m6i.xlarge": "m6g.xlarge", "m6i.2xlarge": "m6g.2xlarge",
+      "c5.large": "c6g.large", "c5.xlarge": "c6g.xlarge",
+      "r5.large": "r6g.large", "r5.xlarge": "r6g.xlarge"
+    }
+  },
+
+  "ebs": {
+    "volume_types": {
+      "gp2":      {"label": "gp2 (General Purpose SSD)",  "gb_month": 0.100, "included_iops": 0,    "iops_month": 0.000, "included_throughput_mbps": 0,   "throughput_month": 0.000, "max_iops": 16000},
+      "gp3":      {"label": "gp3 (General Purpose SSD)",  "gb_month": 0.080, "included_iops": 3000, "iops_month": 0.005, "included_throughput_mbps": 125, "throughput_month": 0.040, "max_iops": 16000},
+      "io1":      {"label": "io1 (Provisioned IOPS SSD)", "gb_month": 0.125, "included_iops": 0,    "iops_month": 0.065, "included_throughput_mbps": 0,   "throughput_month": 0.000, "max_iops": 64000},
+      "io2":      {"label": "io2 (Provisioned IOPS SSD)", "gb_month": 0.125, "included_iops": 0,    "iops_month": 0.065, "included_throughput_mbps": 0,   "throughput_month": 0.000, "max_iops": 256000},
+      "st1":      {"label": "st1 (Throughput HDD)",       "gb_month": 0.045, "included_iops": 0,    "iops_month": 0.000, "included_throughput_mbps": 0,   "throughput_month": 0.000, "max_iops": 500},
+      "sc1":      {"label": "sc1 (Cold HDD)",             "gb_month": 0.015, "included_iops": 0,    "iops_month": 0.000, "included_throughput_mbps": 0,   "throughput_month": 0.000, "max_iops": 250},
+      "standard": {"label": "standard (Magnetic)",        "gb_month": 0.050, "included_iops": 0,    "iops_month": 0.000, "included_throughput_mbps": 0,   "throughput_month": 0.000, "max_iops": 200}
+    },
+    "io2_iops_tiers": [
+      {"up_to": 32000, "price": 0.065},
+      {"up_to": 64000, "price": 0.046},
+      {"up_to": null,  "price": 0.032}
+    ],
+    "snapshot_gb_month": 0.05,
+    "snapshot_archive_gb_month": 0.0125
+  },
+
+  "s3": {
+    "storage_classes": {
+      "STANDARD":            {"label": "S3 Standard",                     "tiers": [{"up_to": 51200, "price": 0.0230}, {"up_to": 512000, "price": 0.0220}, {"up_to": null, "price": 0.0210}], "put_per_1k": 0.0050, "get_per_1k": 0.00040, "retrieval_gb": 0.000, "min_days": 0,   "min_object_kb": 0,   "monitoring_per_1k_obj": 0.0000},
+      "INTELLIGENT_TIERING": {"label": "S3 Intelligent-Tiering",          "tiers": [{"up_to": null, "price": 0.0230}], "put_per_1k": 0.0050, "get_per_1k": 0.00040, "retrieval_gb": 0.000, "min_days": 30,  "min_object_kb": 128, "monitoring_per_1k_obj": 0.0025},
+      "STANDARD_IA":         {"label": "S3 Standard-IA",                  "tiers": [{"up_to": null, "price": 0.0125}], "put_per_1k": 0.0100, "get_per_1k": 0.00100, "retrieval_gb": 0.010, "min_days": 30,  "min_object_kb": 128, "monitoring_per_1k_obj": 0.0000},
+      "ONEZONE_IA":          {"label": "S3 One Zone-IA",                  "tiers": [{"up_to": null, "price": 0.0100}], "put_per_1k": 0.0100, "get_per_1k": 0.00100, "retrieval_gb": 0.010, "min_days": 30,  "min_object_kb": 128, "monitoring_per_1k_obj": 0.0000},
+      "GLACIER_IR":          {"label": "S3 Glacier Instant Retrieval",    "tiers": [{"up_to": null, "price": 0.0040}], "put_per_1k": 0.0200, "get_per_1k": 0.01000, "retrieval_gb": 0.030, "min_days": 90,  "min_object_kb": 128, "monitoring_per_1k_obj": 0.0000},
+      "GLACIER_FLEXIBLE":    {"label": "S3 Glacier Flexible Retrieval",   "tiers": [{"up_to": null, "price": 0.0036}], "put_per_1k": 0.0300, "get_per_1k": 0.00040, "retrieval_gb": 0.010, "min_days": 90,  "min_object_kb": 40,  "monitoring_per_1k_obj": 0.0000},
+      "DEEP_ARCHIVE":        {"label": "S3 Glacier Deep Archive",         "tiers": [{"up_to": null, "price": 0.00099}],"put_per_1k": 0.0500, "get_per_1k": 0.00040, "retrieval_gb": 0.020, "min_days": 180, "min_object_kb": 40,  "monitoring_per_1k_obj": 0.0000}
+    }
+  },
+
+  "lambda": {
+    "architectures": {
+      "x86_64": {"label": "x86_64",             "gb_second": 0.0000166667, "request_per_million": 0.20},
+      "arm64":  {"label": "arm64 (Graviton2)",  "gb_second": 0.0000133334, "request_per_million": 0.20}
+    },
+    "free_tier": {"requests": 1000000, "gb_seconds": 400000},
+    "provisioned_concurrency": {"gb_second": 0.0000041667, "gb_second_invoke": 0.0000097222},
+    "memory_options": [128, 256, 512, 1024, 1536, 2048, 3008, 4096, 6144, 8192, 10240]
+  },
+
+  "rds": {
+    "instances": {
+      "db.t3.micro":   {"hourly": 0.0170, "vcpu": 2, "memory_gib": 1,  "family": "db.t3",  "arch": "x86_64", "generation": 3},
+      "db.t3.small":   {"hourly": 0.0340, "vcpu": 2, "memory_gib": 2,  "family": "db.t3",  "arch": "x86_64", "generation": 3},
+      "db.t3.medium":  {"hourly": 0.0680, "vcpu": 2, "memory_gib": 4,  "family": "db.t3",  "arch": "x86_64", "generation": 3},
+      "db.t3.large":   {"hourly": 0.1360, "vcpu": 2, "memory_gib": 8,  "family": "db.t3",  "arch": "x86_64", "generation": 3},
+      "db.t4g.micro":  {"hourly": 0.0160, "vcpu": 2, "memory_gib": 1,  "family": "db.t4g", "arch": "arm64",  "generation": 4},
+      "db.t4g.small":  {"hourly": 0.0320, "vcpu": 2, "memory_gib": 2,  "family": "db.t4g", "arch": "arm64",  "generation": 4},
+      "db.t4g.medium": {"hourly": 0.0650, "vcpu": 2, "memory_gib": 4,  "family": "db.t4g", "arch": "arm64",  "generation": 4},
+      "db.m5.large":   {"hourly": 0.1710, "vcpu": 2, "memory_gib": 8,  "family": "db.m5",  "arch": "x86_64", "generation": 5},
+      "db.m5.xlarge":  {"hourly": 0.3420, "vcpu": 4, "memory_gib": 16, "family": "db.m5",  "arch": "x86_64", "generation": 5},
+      "db.m5.2xlarge": {"hourly": 0.6840, "vcpu": 8, "memory_gib": 32, "family": "db.m5",  "arch": "x86_64", "generation": 5},
+      "db.m6g.large":  {"hourly": 0.1550, "vcpu": 2, "memory_gib": 8,  "family": "db.m6g", "arch": "arm64",  "generation": 6},
+      "db.m6g.xlarge": {"hourly": 0.3100, "vcpu": 4, "memory_gib": 16, "family": "db.m6g", "arch": "arm64",  "generation": 6},
+      "db.r5.large":   {"hourly": 0.2400, "vcpu": 2, "memory_gib": 16, "family": "db.r5",  "arch": "x86_64", "generation": 5},
+      "db.r5.xlarge":  {"hourly": 0.4800, "vcpu": 4, "memory_gib": 32, "family": "db.r5",  "arch": "x86_64", "generation": 5},
+      "db.r6g.large":  {"hourly": 0.2260, "vcpu": 2, "memory_gib": 16, "family": "db.r6g", "arch": "arm64",  "generation": 6},
+      "db.r6g.xlarge": {"hourly": 0.4520, "vcpu": 4, "memory_gib": 32, "family": "db.r6g", "arch": "arm64",  "generation": 6}
+    },
+    "engines": {
+      "MySQL":             {"label": "MySQL",             "multiplier": 1.00, "licensed": false},
+      "PostgreSQL":        {"label": "PostgreSQL",        "multiplier": 1.06, "licensed": false},
+      "MariaDB":           {"label": "MariaDB",           "multiplier": 1.00, "licensed": false},
+      "Aurora MySQL":      {"label": "Aurora MySQL",      "multiplier": 1.13, "licensed": false},
+      "Aurora PostgreSQL": {"label": "Aurora PostgreSQL", "multiplier": 1.16, "licensed": false},
+      "Oracle":            {"label": "Oracle SE2 (LI)",   "multiplier": 1.72, "licensed": true},
+      "SQL Server":        {"label": "SQL Server SE",     "multiplier": 2.41, "licensed": true}
+    },
+    "graviton_equivalents": {
+      "db.t3.micro": "db.t4g.micro", "db.t3.small": "db.t4g.small", "db.t3.medium": "db.t4g.medium",
+      "db.m5.large": "db.m6g.large", "db.m5.xlarge": "db.m6g.xlarge",
+      "db.r5.large": "db.r6g.large", "db.r5.xlarge": "db.r6g.xlarge"
+    },
+    "storage": {
+      "gp2":      {"label": "General Purpose (gp2)",  "gb_month": 0.115, "iops_month": 0.000, "included_iops": 0},
+      "gp3":      {"label": "General Purpose (gp3)",  "gb_month": 0.115, "iops_month": 0.020, "included_iops": 3000},
+      "io1":      {"label": "Provisioned IOPS (io1)", "gb_month": 0.125, "iops_month": 0.100, "included_iops": 0},
+      "magnetic": {"label": "Magnetic",               "gb_month": 0.100, "iops_month": 0.000, "included_iops": 0}
+    },
+    "backup_gb_month": 0.095,
+    "term_discounts": {
+      "ON_DEMAND":                {"label": "On-Demand",                 "multiplier": 1.00, "commitment_years": 0},
+      "RESERVED_1YR_NO_UPFRONT":  {"label": "Reserved 1yr (no upfront)", "multiplier": 0.66, "commitment_years": 1},
+      "RESERVED_1YR_ALL_UPFRONT": {"label": "Reserved 1yr (all upfront)","multiplier": 0.60, "commitment_years": 1},
+      "RESERVED_3YR_ALL_UPFRONT": {"label": "Reserved 3yr (all upfront)","multiplier": 0.40, "commitment_years": 3}
+    }
+  },
+
+  "elb": {
+    "types": {
+      "ALB":  {"label": "Application Load Balancer", "hourly": 0.0225, "lcu_hour": 0.008, "gb_processed": 0.000, "unit": "LCU"},
+      "NLB":  {"label": "Network Load Balancer",     "hourly": 0.0225, "lcu_hour": 0.006, "gb_processed": 0.000, "unit": "NLCU"},
+      "GWLB": {"label": "Gateway Load Balancer",     "hourly": 0.0125, "lcu_hour": 0.004, "gb_processed": 0.000, "unit": "GLCU"},
+      "CLB":  {"label": "Classic Load Balancer",     "hourly": 0.0250, "lcu_hour": 0.000, "gb_processed": 0.008, "unit": "GB"}
+    }
+  },
+
+  "cloudfront": {
+    "price_classes": {
+      "PriceClass_All": {"label": "All edge locations", "multiplier": 1.00},
+      "PriceClass_200": {"label": "N. America, Europe, Asia, Middle East, Africa", "multiplier": 0.92},
+      "PriceClass_100": {"label": "North America and Europe only", "multiplier": 0.85}
+    },
+    "free_tier": {"data_transfer_gb": 1024, "requests": 10000000},
+    "transfer_tiers": [
+      {"up_to": 10240,  "price": 0.085},
+      {"up_to": 51200,  "price": 0.080},
+      {"up_to": 153600, "price": 0.060},
+      {"up_to": 512000, "price": 0.040},
+      {"up_to": null,   "price": 0.030}
+    ],
+    "http_per_10k": 0.0075,
+    "https_per_10k": 0.0100,
+    "invalidation_free_paths": 1000,
+    "invalidation_per_path": 0.005,
+    "origin_shield_per_10k": 0.0090
+  },
+
+  "data_transfer": {
+    "internet_out_free_gb": 100,
+    "internet_out_tiers": [
+      {"up_to": 10240,  "price": 0.09},
+      {"up_to": 51200,  "price": 0.085},
+      {"up_to": 153600, "price": 0.07},
+      {"up_to": null,   "price": 0.05}
+    ],
+    "cross_az_gb": 0.01,
+    "cross_region_gb": 0.02,
+    "to_cloudfront_gb": 0.00
+  }
+}
